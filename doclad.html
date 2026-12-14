@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Доклад БГ v1.03</title>
+<style>
+:root{color-scheme:light;--bg:#f4f5f7;--card:#fff;--line:#dadce0;--fg:#202124;--mut:#5f6368;--tip:#80868b;--acc:#1a73e8;--onacc:#fff;--bad:#fce8e6;--inp:#fff}
+[data-theme=dark]{color-scheme:dark;--bg:#121417;--card:#1b1e22;--line:#31363b;--fg:#e8eaed;--mut:#9aa0a6;--tip:#80868b;--acc:#8ab4f8;--onacc:#121417;--bad:#3a2226;--inp:#22262b}
+*{box-sizing:border-box;-webkit-text-size-adjust:100%}
+body{font:13px/1.4 "Segoe UI",Arial,sans-serif;margin:0;background:var(--bg);color:var(--fg)}
+.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;background:var(--card);border-bottom:1px solid var(--line)}
+.ttl{font-weight:600}
+.wrap{max-width:1000px;margin:0 auto;padding:10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:10px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px}
+h3{margin:0 0 7px;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut)}
+label{display:block;font-size:11px;color:var(--mut);margin-bottom:2px}
+input,select,textarea{font:inherit;width:100%;padding:6px 7px;border:1px solid var(--line);border-radius:5px;background:var(--inp);color:var(--fg)}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);border-color:transparent}
+.row{display:flex;gap:7px;margin-bottom:7px;flex-wrap:wrap}
+.row>div{flex:1 1 84px;min-width:0}
+.w2{flex:2 1 170px}.w3{flex:3 1 240px}
+.tin{display:flex;gap:5px}
+table{border-collapse:collapse;width:100%}
+th{font-size:10px;color:var(--mut);text-align:left;padding:2px 3px;font-weight:500}
+td{padding:2px 3px}
+td.n{white-space:nowrap}
+td.n input[type=checkbox]{width:auto;display:inline-block;vertical-align:middle;margin:0 3px 0 6px}
+td input[type=number]{width:52px;text-align:center;padding:5px 3px}
+tr.bad{background:var(--bad)}
+.btns{display:flex;gap:7px;flex-wrap:wrap}
+button{font:inherit;min-height:36px;padding:7px 12px;border:1px solid var(--acc);background:var(--acc);color:var(--onacc);border-radius:6px;cursor:pointer}
+button.g{background:transparent;color:var(--acc)}
+button.mini{min-height:0;padding:5px 8px;font-size:11px;flex:0 0 auto}
+textarea.out{min-height:200px;font:11px/1.35 Consolas,monospace;white-space:pre}
+.chk{display:flex;align-items:center;gap:6px;margin-bottom:7px;flex-wrap:wrap}
+.chk input{width:auto}
+.chk label{margin:0}
+.tip{font-size:10px;color:var(--tip)}
+#hist{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto}
+#hist li{padding:6px 7px;border:1px solid var(--line);border-radius:6px;margin-bottom:5px;cursor:pointer;font-size:11px}
+#hist li.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+#hist .tip{display:block;margin-top:2px}
+@media (max-width:900px){
+.wrap{grid-template-columns:minmax(0,1fr);padding:7px}
+body{font-size:12px}
+td input[type=number]{width:44px}
+textarea.out{min-height:150px}
+.card{padding:8px}
+}
+</style>
+</head>
+<body>
+<div class="top"><div class="ttl">Доклад БГ <span class="tip">v1.03</span></div><button class="g mini" id="themeBtn" onclick="cycleTheme()">◐ авто</button></div>
+
+<div class="wrap">
+<div>
+  <div class="card">
+    <h3>Шапка</h3>
+    <div class="row">
+      <div style="flex:0 0 78px"><label>БП</label><input id="bp" value="27"></div>
+      <div class="w3"><label>Позиция</label><input id="pos" value="Кармолино"></div>
+      <div style="flex:0 0 190px"><label>Время</label><div class="tin">
+        <select id="time"><option>05:00</option><option>15:00</option><option>другое</option></select>
+        <input id="time2" style="display:none" placeholder="07:30">
+        <button class="g mini" onclick="setTimeNow()">сейчас</button></div></div>
+      <div style="flex:0 0 140px"><label>Дата</label><input id="date" type="date"></div>
+    </div>
+    <div class="row">
+      <div class="w2"><label>Координаты позиции</label><input id="coord"></div>
+      <div class="w2"><label>Сектор работы</label><input id="sector"></div>
+    </div>
+    <div class="chk"><input type="checkbox" id="notbg"><label for="notbg">не БГ</label>
+      <input id="reason" placeholder="кратко причина" style="flex:1 1 140px;width:auto"></div>
+  </div>
+
+  <div class="card">
+    <h3>Режим</h3>
+    <div class="chk"><input type="radio" name="mode" id="m_full" checked><label for="m_full">Полный доклад</label></div>
+    <div class="chk"><input type="radio" name="mode" id="m_same"><label for="m_same">Без изменений по БК. РАСХОД 0</label></div>
+    <div class="tip">1 доклад в сутки должен быть полным.</div>
+  </div>
+
+  <div class="card">
+    <h3>Боекомплект</h3>
+    <table id="tbl"><tr><th>Вид</th><th>Всего</th><th>БГ</th><th>НБГ</th><th>РАСХОД</th></tr></table>
+    <div class="tip" style="margin-top:5px">Лис Д — дневной, Лис Т — ночной (он же Лис Н).<br>
+    (м) — модернизированный: строка станет «Лис Д(м)» / «Лис Т(м)».</div>
+    <div class="btns" style="margin-top:8px">
+      <button class="g mini" onclick="zero()">Обнулить</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Документы и примечания</h3>
+    <div class="row">
+      <div><label>Акт закладки ОФБЧ</label><select id="akt"><option value="1">есть</option><option value="0">нет</option></select></div>
+      <div><label>Сейф</label><select id="seif"><option value="1">есть</option><option value="0">нет</option></select></div>
+    </div>
+    <label>Примечания (быт, острые вопросы, потребности)</label>
+    <textarea id="note" rows="3"></textarea>
+  </div>
+
+  <div class="card">
+    <div class="btns">
+      <button onclick="gen()">Сформировать</button>
+      <button class="g" onclick="cp()">Копировать в БАРС</button>
+      <button class="g" onclick="save()">В историю</button>
+    </div>
+  </div>
+</div>
+
+<div>
+  <div class="card">
+    <h3>Результат</h3>
+    <textarea class="out" id="out" readonly></textarea>
+    <div class="tip" id="stat"></div>
+  </div>
+  <div class="card">
+    <h3>История отчётов</h3>
+    <ul id="hist"></ul>
+    <div class="btns">
+      <button class="g mini" onclick="cpSel()">Копировать выбранное</button>
+      <button class="g mini" onclick="sendSel()">Выслать</button>
+      <button class="g mini" onclick="useNums()">Числа в форму</button>
+      <button class="g mini" onclick="clearHist()">Очистить</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+var BLK=[{i:1,n:"Лис Д",d:0,r:1,mod:1},{i:2,n:"Лис Т",d:1,r:1,mod:1},
+{i:3,n:"Лис УД",d:1,r:1},{i:4,n:"Лис УТ",d:1,r:1},{i:5,n:"Елка",d:1,r:1},
+{i:6,n:"ОФБЧ",d:1,r:1},{i:7,n:"УФБЧ",d:1,r:1},{i:8,n:"НСУ",d:0,r:0},
+{i:11,n:"КАТАПУЛЬТА",d:0,r:0}];
+var HK='doklad_hist',SK='doklad_saved',THK='doklad_theme',sel=-1;
+
+/* --- тема --- */
+function thVal(){return localStorage.getItem(THK)||'auto'}
+function applyTheme(){var v=thVal();
+var d=(v==='dark')||(v==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+document.documentElement.setAttribute('data-theme',d?'dark':'light');
+document.getElementById('themeBtn').textContent='◐ '+v}
+function cycleTheme(){var o=['auto','light','dark'];
+localStorage.setItem(THK,o[(o.indexOf(thVal())+1)%3]);applyTheme()}
+try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){if(thVal()==='auto')applyTheme()})}catch(e){}
+
+/* --- таблица БК --- */
+var tbl=document.getElementById('tbl');
+BLK.forEach(function(b){var tr=document.createElement('tr');tr.id='tr'+b.i;
+var nm=b.n+(b.mod?'<input type="checkbox" id="m'+b.i+'" onclick="gen()"><span class="tip">(м)</span>':'');
+tr.innerHTML='<td class="n">'+nm+'</td>'+
+'<td><input id="v'+b.i+'" type="number" min="0" value="0"></td>'+
+'<td><input id="b'+b.i+'" type="number" min="0" value="0"></td>'+
+'<td><input id="h'+b.i+'" type="number" min="0" value="0"></td>'+
+'<td>'+(b.r?'<input id="r'+b.i+'" type="number" min="0" value="0">':'—')+'</td>';
+tbl.appendChild(tr)});
+
+function pad(n){return String(n).padStart(2,'0')}
+function nowHM(){var d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())}
+function stat(s){document.getElementById('stat').textContent=s}
+function V(id){return document.getElementById(id).value.trim()}
+function N(id){var x=parseInt(document.getElementById(id).value,10);return isNaN(x)?0:x}
+function zero(){BLK.forEach(function(b){['v','b','h','r'].forEach(function(k){var e=document.getElementById(k+b.i);if(e)e.value=0});
+var m=document.getElementById('m'+b.i);if(m)m.checked=false});gen()}
+
+/* --- время --- */
+document.getElementById('time').onchange=function(){
+document.getElementById('time2').style.display=(this.value==='другое')?'block':'none'};
+function setTimeNow(){var s=document.getElementById('time');
+s.value='другое';var o=document.getElementById('time2');
+o.style.display='block';o.value=nowHM();gen();
+stat('Время: текущее '+o.value)}
+function timeVal(){var t=document.getElementById('time').value;
+return t==='другое'?(V('time2')||nowHM()):t}
+function dateVal(){var d=V('date').split('-');return d.length===3?(d[2]+'.'+d[1]+'.'+d[0]):''}
+
+/* --- генерация --- */
+function build(){
+var notbg=document.getElementById('notbg').checked,same=document.getElementById('m_same').checked;
+var L=[],M=[],nums=[];
+L.push('БП '+V('bp')+' '+V('pos'));
+L.push('Позиция '+(notbg?'не БГ':'БГ')+' на '+timeVal()+' - '+dateVal());
+if(notbg)L.push('не БГ ('+(V('reason')||'причина')+'),');
+L.push('коорд поз : '+V('coord'));
+L.push('сектор работы : '+V('sector'));
+M.push('RPT1',V('bp'),V('pos'),timeVal(),V('date'),'BG='+(notbg?0:1),
+(V('coord')||'-').replace(/\|/g,'/'),(V('sector')||'-').replace(/\|/g,'/'));
+if(same){L.push('Без изменений по БК. РАСХОД 0');M.push('SAME')}
+else{BLK.forEach(function(b){
+var v=N('v'+b.i),bg=N('b'+b.i),nb=N('h'+b.i),rs=b.r?N('r'+b.i):0;
+var md=b.mod?(document.getElementById('m'+b.i).checked?1:0):0;
+document.getElementById('tr'+b.i).className=(v!==bg+nb)?'bad':'';
+nums.push([b.i,md,v,bg,nb,rs]);
+var nm=b.n+(md?'(м)':(b.d?'.':''));
+L.push(nm+' Всего БГ НБГ'+(b.r?' РАСХОД':''));
+L.push(v+' '+bg+' '+nb+(b.r?' '+rs:''));L.push('');
+M.push(b.i+(md?'m':'')+':'+v+','+bg+','+nb+(b.r?','+rs:''))});
+L.push('Акт закладки ОФБЧ - '+(V('akt')==='1'?'есть.':'нет.'));
+L.push('Сейф - '+(V('seif')==='1'?'есть':'нет'));
+M.push('AKT='+V('akt'),'SEIF='+V('seif'))}
+L.push('');L.push('примечания:');L.push(V('note')||'быт, острые вопросы, потребности.');
+var note=(V('note')||'').replace(/[\r\n|]+/g,' ');if(note)M.push('NOTE:'+note);
+return {txt:L.join('\n').replace(/\n\n\n+/g,'\n\n'),mac:M.join('|'),nums:nums,
+mode:same?'без изм.':'полный'}}
+
+function gen(){var r=build();
+document.getElementById('out').value=r.txt+'\n\n'+r.mac;
+stat((r.mode==='полный'?'режим: полный':'режим: без изменений')+' | красный ряд = Всего не равно БГ+НБГ');
+try{localStorage.setItem(SK,JSON.stringify({bp:V('bp'),pos:V('pos'),coord:V('coord'),sector:V('sector')}))}catch(e){}}
+
+/* --- копирование / отправка --- */
+function copyText(s){var ta=document.createElement('textarea');ta.value=s;ta.style.position='fixed';
+document.body.appendChild(ta);ta.focus();ta.select();var ok=false;
+try{ok=document.execCommand('copy')}catch(e){}
+document.body.removeChild(ta);return ok}
+function cp(){var r=build();if(copyText(r.txt))stat('Скопирован текст доклада');
+else stat('Копирование не удалось - выдели текст и скопируй вручную')}
+function save(){var r=build();var a=hist();
+a.unshift({ts:Date.now(),bp:V('bp'),pos:V('pos'),time:timeVal(),mode:r.mode,txt:r.txt,mac:r.mac,nums:r.nums});
+try{localStorage.setItem(HK,JSON.stringify(a.slice(0,50)))}catch(e){}
+sel=0;drawHist();stat('Сохранено в историю ('+hist().length+')')}
+function hist(){try{return JSON.parse(localStorage.getItem(HK)||'[]')}catch(e){return[]}}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function drawHist(){var a=hist(),ul=document.getElementById('hist');ul.innerHTML='';
+if(!a.length){ul.innerHTML='<li style="cursor:default;border:none" class="tip">история пуста</li>';return}
+a.forEach(function(h,i){var li=document.createElement('li');if(i===sel)li.className='sel';
+li.innerHTML='<b>'+esc(h.bp)+' '+esc(h.pos)+'</b> · '+esc(h.time)+' · '+esc(h.mode)+
+'<span class="tip">'+new Date(h.ts).toLocaleString('ru-RU')+'</span>';
+li.onclick=function(){sel=i;document.getElementById('out').value=h.txt+'\n\n'+h.mac;drawHist();
+stat('Выбран отчёт из истории')};ul.appendChild(li)})}
+function cur(){var a=hist();return a[sel]||a[0]||null}
+function cpSel(){var h=cur();if(!h)return stat('Ничего не выбрано');
+if(copyText(h.txt))stat('Скопировано из истории')}
+function sendSel(){var h=cur();if(!h)return stat('Ничего не выбрано');
+if(navigator.share){navigator.share({text:h.txt}).then(function(){stat('Отправлено')},function(){stat('Отправка отменена')})}
+else{copyText(h.txt);stat('Шаринга нет - скопировано, вставь в чат вручную')}}
+function useNums(){var h=cur();if(!h||!h.nums)return stat('В выбранном нет чисел');
+h.nums.forEach(function(x){var i=x[0],md,v,bg,nb,rs;
+if(x.length===6){md=x[1];v=x[2];bg=x[3];nb=x[4];rs=x[5]}
+else{md=0;v=x[1];bg=x[2];nb=x[3];rs=x[4]}
+var e=document.getElementById('m'+i);if(e)e.checked=!!md;
+e=document.getElementById('v'+i);if(e)e.value=v;
+e=document.getElementById('b'+i);if(e)e.value=bg;
+e=document.getElementById('h'+i);if(e)e.value=nb;
+e=document.getElementById('r'+i);if(e)e.value=rs});gen();stat('Числа подставлены из истории')}
+function clearHist(){if(!confirm('Удалить всю историю?'))return;
+localStorage.removeItem(HK);sel=-1;drawHist();stat('История очищена')}
+
+/* --- старт --- */
+applyTheme();
+(function(){var d=new Date();
+document.getElementById('date').value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+try{var s=JSON.parse(localStorage.getItem(SK)||'{}');
+['bp','pos','coord','sector'].forEach(function(k){if(s[k])document.getElementById(k).value=s[k]})}catch(e){}
+})();
+gen();drawHist();
+</script>
+</body>
+</html>
